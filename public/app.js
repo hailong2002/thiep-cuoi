@@ -209,12 +209,21 @@ wire(rsvp, "/api/rsvp", f => ({ name: f.get("name"), side: f.get("side"), attend
 
 const card = w => el("li", { className: "sheet" }, el("p", { textContent: w.message }), el("span", { className: "by" }, w.name, heart()));
 const wall = $("#wall");
+// Trên điện thoại, lời chúc dài được gọn lại kèm nút đọc tiếp
+function fold(li) {
+  const p = li.querySelector("p");
+  if (li.querySelector(".more") || p.scrollHeight <= p.clientHeight + 6) return;
+  const b = el("button", { type: "button", className: "more", textContent: "Đọc tiếp" });
+  b.onclick = () => { b.textContent = li.classList.toggle("full") ? "Thu gọn" : "Đọc tiếp"; };
+  p.after(b);
+}
 wire($("#wish"), "/api/wishes", f => ({ name: f.get("name"), message: f.get("message") }), w => {
-  wall.prepend(card(w)); wall.scrollTo(0, 0); $("#wish").message.value = "";
+  wall.prepend(card(w)); fold(wall.firstElementChild); wall.scrollTo(0, 0); $("#wish").message.value = "";
   return "Đã gửi. Cảm ơn lời chúc của bạn!";
 });
 const wishes = await fetch("/api/wishes").then(r => r.ok ? r.json() : []).catch(() => []);
 wall.append(...[...wishes, ...cfg.sampleWishes].map(card));
+document.fonts.ready.then(() => [...wall.children].forEach(fold));
 
 // Sao chép: http trong mạng LAN không có clipboard API nên cần cách dự phòng
 async function copy(text, btn) {

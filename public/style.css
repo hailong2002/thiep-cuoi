@@ -190,13 +190,32 @@ form .btn { justify-self: start; }
   .wishes textarea { min-height: calc(var(--o) * 16); }
   .wall { max-height: max(24rem, calc(100svh - var(--gap) * 2 - 8.5rem)); }
 }
-/* Điện thoại: lời chúc xếp ngang, vuốt sang để xem, không vướng khi cuộn dọc */
+/* Điện thoại: form gọn ở trên, lời chúc một hàng ngang ở dưới, vừa một màn hình */
 @media (max-width: 899px) {
-  .wishes { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-  .wishes textarea { min-height: calc(var(--o) * 16); }
-  .wall { display: flex; align-items: flex-start; overflow: auto hidden; max-height: none; scroll-snap-type: x mandatory; margin-right: calc(var(--pad) * -1); padding-right: var(--pad); }
-  .wall li { flex: 0 0 86%; scroll-snap-align: start; max-height: 24rem; overflow-y: auto; }
+  .wishes { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-block: 1.25rem; }
+  .wishes h2 { font-size: 2.9rem; line-height: 1.2; }
+  .wishes .sheet { padding: calc(var(--o) * 2) 1.25rem calc(var(--o) * 2) 2.6rem; }
+  .wishes form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--o); }
+  .wishes form > * { grid-column: 1 / -1; }
+  .dear { font-size: clamp(1.3rem, 6.2vw, 2rem); white-space: nowrap; }
+  .wishes textarea { min-height: 0; height: calc(var(--o) * 8); resize: none; }
+  .wishes .sign { grid-area: 4 / 1; width: 100%; }
+  /* Nút gửi chỉ còn icon, chữ vẫn giữ cho trình đọc màn hình */
+  .wishes .btn { grid-area: 4 / 2; width: 2.9rem; height: 2.9rem; padding: 0; }
+  .wishes .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .wishes .btn .ico { width: 1.45rem; height: 1.45rem; }
+  .wishes .status { grid-row: 5; }
+  .wishes .status:empty { display: none; }
+  /* Dòng báo đã gửi thế chỗ dòng "Thân gửi" để phần này không cao thêm */
+  .wishes .sheet:has(.status:not(:empty)) .dear { display: none; }
+  /* Không cuộn dọc bên trong để khỏi vướng tay khi vuốt */
+  .wall { display: flex; align-items: flex-start; gap: 1rem; max-height: none; overflow: auto hidden; scroll-snap-type: x proximity; overscroll-behavior-x: contain; margin-right: calc(var(--pad) * -1); padding: 0 var(--pad) 1.25rem 0; }
+  .wall li { flex: 0 0 88%; scroll-snap-align: start; }
+  .wall li:not(.full) p { max-height: calc(var(--o) * 12); clip-path: inset(-2rem -2rem 0 -2rem); }
+  .wall li:has(.more):not(.full) p { max-height: calc(var(--o) * 8); }
+  .by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.5rem; }
 }
+.more { font: 600 .95rem/calc(var(--o) * 4) "Be Vietnam Pro", sans-serif; color: var(--silk); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .3em; }
 
 /* Mừng cưới: bấm phong bao, nắp lật lên và thẻ QR trượt ra */
 .gift { background: var(--wall-deep); text-align: center; }
@@ -267,11 +286,53 @@ footer .heart { width: 2rem; height: 2rem; color: var(--gold); margin-bottom: .7
   .pair { gap: 1rem; }
   .parents { margin: .25rem 0 .5rem; }
   .reply form { gap: 1rem; margin-top: 1.25rem; }
+  .events > img { display: none; }
+  .events { gap: 0; }
+  .events ol { margin-top: .75rem; }
+  .events li { padding: .6rem 0; }
+  .actions { margin-top: 0; }
+  .actions a, .actions button { padding: .35rem 0; }
   .gift > p { margin-bottom: 1.5rem; }
   .envelopes { gap: 1.5rem; }
   .share-row { gap: 1.75rem; margin: 1.5rem auto; }
   .heart-photo { width: 58%; }
   .qr-frame { width: 11.5rem; }
+}
+
+/* Điện thoại khi thanh trình duyệt chiếm chỗ: chiều cao thật chỉ còn khoảng 600-760px */
+@media (max-width: 699px) and (max-height: 760px) {
+  :root { --gap: 1.25rem; }
+  .hy { width: 2.8rem; height: 2.6rem; margin-bottom: .6rem; }
+  .families h2 { font-size: 1.35rem; margin-bottom: 1rem; }
+  .pair { gap: .6rem; }
+  .pair > .heart { width: 1.6rem; height: 1.6rem; }
+  .events li { padding: .4rem 0; }
+  .events h3 { font-size: 1.35rem; }
+  .events time { margin: 0 0 .2rem; }
+  .events li p { line-height: 1.45; }
+  .count-inner { padding-top: 12rem; padding-bottom: 1.5rem; }
+  .clock { margin: 1rem 0; }
+  .reply form { gap: .65rem; margin-top: .75rem; }
+  .reply input:not([type=radio]) { padding-block: .6rem; }
+  .pocket { height: 12.5rem; padding-bottom: 1rem; }
+  .flap { height: 5.2rem; }
+  .gift-seal { top: 4.7rem; width: 3.7rem; }
+  .gift-name { font-size: 2.5rem; }
+  .gift > p { margin: .25rem auto 1rem; }
+  .envelopes { gap: 1.1rem; }
+  .share h2 { margin-bottom: .5rem; }
+  .share-row { gap: 1.25rem; margin: 1rem auto; }
+  .heart-photo { width: 44%; }
+  .qr-frame { width: 10rem; margin-bottom: .5rem; }
+  .share-actions { gap: .5rem; }
+}
+
+/* Máy nhỏ, cỡ 360x640 */
+@media (max-width: 699px) and (max-height: 655px) {
+  .wishes { gap: .5rem; padding-block: .5rem; }
+  .wishes h2 { font-size: 2.5rem; }
+  .wishes textarea { height: calc(var(--o) * 6); }
+  .wall { padding-bottom: .75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition-duration: .01ms !important; animation: none !important; } .float svg { opacity: .5; bottom: auto; top: var(--y); } }
