@@ -299,8 +299,8 @@ footer .heart { width: 2rem; height: 2rem; color: var(--gold); margin-bottom: .7
   .qr-frame { width: 11.5rem; }
 }
 
-/* Điện thoại khi thanh trình duyệt chiếm chỗ: chiều cao thật chỉ còn khoảng 600-760px */
-@media (max-width: 699px) and (max-height: 760px) {
+/* Điện thoại khi thanh trình duyệt chiếm chỗ: chiều cao thật chỉ còn khoảng 600-760px (860px khi thanh thu lại, để cỡ chữ không đổi giữa chừng) */
+@media (max-width: 699px) and (max-height: 860px) {
   :root { --gap: 1.25rem; }
   .hy { width: 2.8rem; height: 2.6rem; margin-bottom: .6rem; }
   .families h2 { font-size: 1.35rem; margin-bottom: 1rem; }
@@ -333,6 +333,17 @@ footer .heart { width: 2rem; height: 2rem; color: var(--gold); margin-bottom: .7
   .wishes h2 { font-size: 2.5rem; }
   .wishes textarea { height: calc(var(--o) * 6); }
   .wall { padding-bottom: .75rem; }
+}
+
+/* Cảm ứng: thanh địa chỉ thu lại làm màn hình cao thêm (svh thành lvh).
+   Mỗi phần cao bằng màn hình lớn nhất để phần dưới không lộ ra, còn viền trong suốt
+   giữ nội dung trong vùng luôn nhìn thấy kể cả khi thanh hiện lại. */
+@media (pointer: coarse) {
+  :root { --full: 100lvh; --bar: calc(100lvh - 100svh); }
+  .hero, section { min-height: var(--full); border-bottom: var(--bar) solid transparent; scroll-margin-bottom: calc(var(--bar) * -1); } /* không tính phần đệm khi bắt điểm dừng, để vuốt lên không bị dừng hai lần */
+  .hero { height: max(var(--full), 40rem); }
+  .count { min-height: var(--full); border-bottom: 0; align-content: end; }
+  .count-inner { padding-bottom: calc(1.5rem + var(--bar)); }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition-duration: .01ms !important; animation: none !important; } .float svg { opacity: .5; bottom: auto; top: var(--y); } }
