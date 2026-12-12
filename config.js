@@ -26,7 +26,8 @@ export default {
   giftMessage: "Mung cuoi Quan Ha",
 
   // Nhạc nền: chép file mp3 vào thư mục public rồi ghi tên, vd: "/nhac.mp3"
-  music: "",
+  // Đang dùng: Canon in D (Pachelbel), The United States Air Force Band, phạm vi công cộng
+  music: "/nhac.mp3",
 
   // Lời chúc minh hoạ cho bản xem thử. Xoá hết (để []) trước khi gửi khách.
   sampleWishes: [

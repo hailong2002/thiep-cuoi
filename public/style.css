@@ -275,7 +275,12 @@ footer .heart { width: 2rem; height: 2rem; color: var(--gold); margin-bottom: .7
 .jump button:hover { background: var(--silk-dark); }
 .jump button:disabled { display: none; }
 .jump svg { width: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.music { position: fixed; left: 1rem; bottom: 1rem; z-index: 5; font: 600 .95rem "Be Vietnam Pro", sans-serif; background: var(--gold); color: var(--silk-dark); border: 0; border-radius: 2rem; padding: .8rem 1.1rem; cursor: pointer; }
+.music { position: fixed; right: max(.75rem, env(safe-area-inset-right)); top: max(.75rem, env(safe-area-inset-top)); z-index: 5; width: 2.9rem; height: 2.9rem; padding: 0; border: 1.5px solid var(--gold); border-radius: 50%; background: var(--silk); color: var(--gold); display: grid; place-items: center; cursor: pointer; box-shadow: 0 3px 10px #3a020b66; transition: background .2s; }
+.music:hover { background: var(--silk-dark); }
+.music .ico { width: 1.35rem; height: 1.35rem; }
+.music.on .ico { animation: beat 1.6s ease-in-out infinite; }
+/* Đang tắt: gạch chéo qua nốt nhạc */
+.music:not(.on)::after { content: ""; position: absolute; width: 1.9rem; height: 2px; background: currentColor; box-shadow: 0 2px var(--silk); rotate: 45deg; }
 
 /* Điện thoại: gom gọn để mỗi phần vừa một màn hình */
 @media (max-width: 699px) {
@@ -292,6 +297,7 @@ footer .heart { width: 2rem; height: 2rem; color: var(--gold); margin-bottom: .7
   .events li { padding: .6rem 0; }
   .actions { margin-top: 0; }
   .actions a, .actions button { padding: .35rem 0; }
+  .gift h2 { font-size: min(2.8rem, 11.5vw); } /* chừa chỗ cho nút nhạc */
   .gift > p { margin-bottom: 1.5rem; }
   .envelopes { gap: 1.5rem; }
   .share-row { gap: 1.75rem; margin: 1.5rem auto; }

@@ -20,7 +20,17 @@ async function file(req, res) {
   if (!full.startsWith(PUBLIC + path.sep)) return miss();
   let data; try { data = await fs.readFile(full); } catch { return miss(); }
   const ext = path.extname(full);
-  res.writeHead(200, { "content-type": TYPES[ext] || "application/octet-stream", "cache-control": ext === ".jpg" ? "max-age=86400" : "no-cache", "x-content-type-options": "nosniff" });
+  const head = { "content-type": TYPES[ext] || "application/octet-stream", "cache-control": ext === ".jpg" ? "max-age=86400" : "no-cache", "x-content-type-options": "nosniff", "accept-ranges": "bytes" };
+  // Safari chỉ phát nhạc khi máy chủ trả được từng đoạn file
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
+  let status = 200;
+  if (range) {
+    const from = Number(range[1]), to = Math.min(range[2] ? Number(range[2]) : Infinity, data.length - 1);
+    if (from > to) { res.writeHead(416, { "content-range": `bytes */${data.length}` }); return res.end(); }
+    head["content-range"] = `bytes ${from}-${to}/${data.length}`;
+    data = data.subarray(from, to + 1); status = 206;
+  }
+  res.writeHead(status, { ...head, "content-length": data.length });
   res.end(req.method === "HEAD" ? undefined : data);
 }
 

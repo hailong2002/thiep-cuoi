@@ -65,12 +65,23 @@ if (guest) {
 }
 
 // Mở thiệp
-const music = cfg.music ? Object.assign(new Audio(cfg.music), { loop: true }) : null;
+const music = cfg.music ? Object.assign(new Audio(), { preload: "none", loop: true, volume: .6, src: cfg.music }) : null;
 const musicBtn = $("#music");
 if (music) {
-  music.onplay = () => musicBtn.textContent = "Tắt nhạc";
-  music.onpause = () => musicBtn.textContent = "Bật nhạc";
-  musicBtn.onclick = () => music.paused ? music.play() : music.pause();
+  const sync = () => {
+    musicBtn.classList.toggle("on", !music.paused);
+    musicBtn.title = music.paused ? "Bật nhạc" : "Tắt nhạc";
+    musicBtn.setAttribute("aria-label", musicBtn.title);
+  };
+  music.onplay = music.onpause = sync;
+  const play = () => music.play().catch(sync);
+  musicBtn.onclick = () => music.paused ? play() : music.pause();
+  // Khách chuyển sang ứng dụng khác thì tạm dừng, quay lại thì phát tiếp
+  let resume = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { resume = !music.paused; music.pause(); }
+    else if (resume) play();
+  });
 }
 $("#open").onclick = () => {
   burst($("#open"), 20);

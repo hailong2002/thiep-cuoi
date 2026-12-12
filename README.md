@@ -28,4 +28,6 @@ Dữ liệu trên máy và trên Vercel tách riêng. Không đưa `ADMIN_KEY` h
 - `lib/store.js`: lưu vào Redis nếu có biến `KV_`, không thì lưu file
 - `server.js`: chạy trên máy; `api/index.js` và `vercel.json`: chạy trên Vercel
 
+Nhạc nền `public/nhac.mp3`: Canon in D (Pachelbel), The United States Air Force Band, phạm vi công cộng (https://commons.wikimedia.org/wiki/File:Canon_(2004)_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3). Đổi nhạc: ghi đè file này. Tắt nhạc: để `music: ""` trong `config.js`.
+
 Ảnh mẫu: HACA Wedding Film (https://unsplash.com/@hacawedding), theo giấy phép Unsplash. Thay bằng ảnh của bạn trước khi gửi khách.
