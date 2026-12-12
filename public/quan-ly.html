@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản lý thiệp cưới</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playwrite+VN:wght@300..400&family=Prata&display=swap">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { max-width: 64rem; margin: auto; padding: 2.5rem 1.25rem; }
+  h2 { font-size: 1.6rem; margin: 3rem 0 1rem; }
+  .scroll { overflow-x: auto; background: var(--petal); border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--wall-deep); vertical-align: top; overflow-wrap: anywhere; }
+  td button { font: 600 .95rem "Be Vietnam Pro", sans-serif; color: var(--silk); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: .4rem 0; }
+  form { max-width: 26rem; }
+  #guestQr { width: 200px; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>Quản lý thiệp cưới</h1>
+<form id="login">
+  <label>Mã quản lý<input name="key" type="password" autocomplete="current-password" required></label>
+  <button class="btn">Vào xem</button>
+  <p>Mã nằm trong file data/ma-quan-ly.txt.</p>
+  <p class="status" role="status"></p>
+</form>
+<div id="panel" hidden>
+  <h2>Tạo thiệp ghi tên khách</h2>
+  <form id="make">
+    <label>Tên khách, ví dụ: Gia đình anh Nam<input name="to" maxlength="60" required></label>
+    <button class="btn">Tạo đường dẫn và mã QR</button>
+  </form>
+  <p id="guestLink" class="link"></p>
+  <img id="guestQr" alt="Mã QR thiệp ghi tên khách" hidden>
+  <h2 id="rsvpTitle"></h2>
+  <div class="scroll"><table id="rsvps"></table></div>
+  <h2 id="wishTitle"></h2>
+  <div class="scroll"><table id="wishes"></table></div>
+</div>
+<script type="module">
+const $ = s => document.querySelector(s);
+let key = "", site = "";
+const row = (cells, tag = "td") => { const tr = document.createElement("tr"); for (const c of cells) { const n = document.createElement(tag); n.append(c); tr.append(n); } return tr; };
+const time = s => new Date(s).toLocaleString("vi-VN");
+async function api(path = "", method = "GET") {
+  const r = await fetch("/api/admin" + path, { method, headers: { "x-admin-key": key } }), b = await r.json();
+  if (!r.ok) throw new Error(b.error); return b;
+}
+function del(kind, x) {
+  const b = document.createElement("button"); b.textContent = "Xoá";
+  b.onclick = async () => { if (confirm(`Xoá mục của "${x.name}"? Không khôi phục lại được.`)) { await api(`/${kind}/${x.id}`, "DELETE"); render(); } };
+  return b;
+}
+async function render() {
+  const d = await api(); site = d.siteUrl;
+  const total = d.rsvps.reduce((n, r) => n + r.guests, 0);
+  $("#rsvpTitle").textContent = `Xác nhận tham dự: ${total} người sẽ đến`;
+  $("#rsvps").replaceChildren(row(["Tên", "Khách", "Tham dự", "Lúc", ""], "th"), ...d.rsvps.map(r => row([r.name, r.side === "bride" ? "Nhà gái" : "Nhà trai", r.attending ? `${r.guests} người` : "Không đến", time(r.at), del("rsvps", r)])));
+  $("#wishTitle").textContent = `Lời chúc: ${d.wishes.length}`;
+  $("#wishes").replaceChildren(row(["Tên", "Lời chúc", "Lúc", ""], "th"), ...d.wishes.map(w => row([w.name, w.message, time(w.at), del("wishes", w)])));
+}
+$("#login").onsubmit = async e => {
+  e.preventDefault(); key = e.target.key.value.trim();
+  try { await render(); e.target.hidden = true; e.target.style.display = "none"; $("#panel").hidden = false; }
+  catch (err) { const s = e.target.querySelector(".status"); s.textContent = err.message; s.classList.add("err"); }
+};
+$("#make").onsubmit = e => {
+  e.preventDefault(); const to = encodeURIComponent(e.target.to.value.trim());
+  $("#guestLink").textContent = `${site}/?to=${to}`;
+  $("#guestQr").src = `/qr/site.svg?to=${to}`; $("#guestQr").hidden = false;
+};
+</script>
+</body>
+</html>
