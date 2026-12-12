@@ -297,6 +297,12 @@ footer .heart { width: 2rem; height: 2rem; color: var(--gold); margin-bottom: .7
   .share-row { gap: 1.75rem; margin: 1.5rem auto; }
   .heart-photo { width: 58%; }
   .qr-frame { width: 11.5rem; }
+  /* Nút chia sẻ chỉ còn icon, chung một dòng; chữ vẫn giữ cho trình đọc màn hình */
+  .share-actions { flex-wrap: nowrap; }
+  .share-actions .btn { position: relative; width: 3.25rem; height: 3.25rem; padding: 0; }
+  .share-actions .ico { width: 1.5rem; height: 1.5rem; }
+  .share-actions .btn:not(.told) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .share-actions .told span { position: absolute; bottom: calc(100% + .5rem); left: 50%; translate: -50%; white-space: nowrap; font: 600 .9rem/1.4 "Be Vietnam Pro", sans-serif; background: var(--petal); color: var(--ink); padding: .35rem .75rem; border-radius: 4px; }
 }
 
 /* Điện thoại khi thanh trình duyệt chiếm chỗ: chiều cao thật chỉ còn khoảng 600-760px (860px khi thanh thu lại, để cỡ chữ không đổi giữa chừng) */
@@ -324,7 +330,6 @@ footer .heart { width: 2rem; height: 2rem; color: var(--gold); margin-bottom: .7
   .share-row { gap: 1.25rem; margin: 1rem auto; }
   .heart-photo { width: 44%; }
   .qr-frame { width: 10rem; margin-bottom: .5rem; }
-  .share-actions { gap: .5rem; }
 }
 
 /* Máy nhỏ, cỡ 360x640 */

@@ -237,7 +237,8 @@ async function copy(text, btn) {
   }
   label.textContent = ok ? "Đã sao chép" : "Chưa sao chép được";
   if (ok) use.setAttribute("href", "#i-check");
-  setTimeout(() => { label.textContent = old; use.setAttribute("href", "#i-copy"); }, 2000);
+  btn.classList.add("told");
+  setTimeout(() => { btn.classList.remove("told"); label.textContent = old; use.setAttribute("href", "#i-copy"); }, 2000);
 }
 $("#gifts").append(...cfg.gifts.map((g, i) => {
   const btn = el("button", { className: "btn", type: "button" }, icon("copy"), el("span", { textContent: "Sao chép số tài khoản" }));
