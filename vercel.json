@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api?_r=/api/$1" },
+    { "source": "/qr/(.*)", "destination": "/api?_r=/qr/$1" },
+    { "source": "/quan-ly", "destination": "/quan-ly.html" }
+  ]
+}

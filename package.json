@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --watch-path=./config.js --watch-path=./server.js server.js"
+    "start": "node --watch-path=./config.js --watch-path=./server.js --watch-path=./lib server.js"
   },
   "engines": {
     "node": ">=20"
