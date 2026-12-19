@@ -24,12 +24,7 @@ h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.25; text-
 h2 { font-size: clamp(1.75rem, 4vw, 2.75rem); }
 section { padding: var(--gap) var(--pad); min-height: 100svh; align-content: center; }
 
-/* Điện thoại: mỗi lần vuốt dừng đúng một phần (máy tính xử lý trong app.js) */
-@media (pointer: coarse) {
-  html.snap { scroll-snap-type: y mandatory; }
-  .hero, section { scroll-snap-align: start; scroll-snap-stop: always; }
-  footer { scroll-snap-align: end; }
-}
+/* Mỗi lần vuốt hay lăn chuột dừng đúng một phần: xử lý trong app.js */
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; font: 400 1rem/1.9 var(--hand); color: var(--petal); background: var(--silk); border: 0; border-radius: 4px; padding: .6rem 1.4rem; text-decoration: none; cursor: pointer; transition: background .2s; }
@@ -351,7 +346,7 @@ footer .heart { width: 2rem; height: 2rem; color: var(--gold); margin-bottom: .7
    giữ nội dung trong vùng luôn nhìn thấy kể cả khi thanh hiện lại. */
 @media (pointer: coarse) {
   :root { --full: 100lvh; --bar: calc(100lvh - 100svh); }
-  .hero, section { min-height: var(--full); border-bottom: var(--bar) solid transparent; scroll-margin-bottom: calc(var(--bar) * -1); } /* không tính phần đệm khi bắt điểm dừng, để vuốt lên không bị dừng hai lần */
+  .hero, section { min-height: var(--full); border-bottom: var(--bar) solid transparent; scroll-margin-bottom: calc(var(--bar) * -1); } /* app.js đọc giá trị này để không tính phần đệm, vuốt lên không bị dừng hai lần */
   .hero { height: max(var(--full), 40rem); }
   .count { min-height: var(--full); border-bottom: 0; align-content: end; }
   .count-inner { padding-bottom: calc(1.5rem + var(--bar)); }

@@ -111,19 +111,21 @@ const parts = [...document.querySelectorAll("#main > .hero, #main > section, #ma
 let busy = false, jumpedAt = 0, lastWheel = 0;
 function go(dir) {
   const y = scrollY, vh = innerHeight, slack = 40;
-  const box = parts.map(p => { const r = p.getBoundingClientRect(); return { top: r.top + y, end: r.bottom + y }; });
+  // Điện thoại: bỏ phần đệm dưới đáy mỗi phần (scroll-margin-bottom âm trong style.css)
+  const box = parts.map(p => { const r = p.getBoundingClientRect(); return { top: r.top + y, end: r.bottom + y + (parseFloat(getComputedStyle(p).scrollMarginBottom) || 0) }; });
   const i = Math.max(0, box.findLastIndex(b => b.top <= y + 4)), cur = box[i];
   let to;
   if (dir > 0) to = cur.end - (y + vh) > slack ? Math.min(cur.end - vh, y + vh * .85) : box[i + 1]?.top ?? y;
-  else if (y - cur.top > 4) to = Math.max(cur.top, y - vh * .85);
+  else if (y - cur.top > 4) to = cur.end - cur.top - vh > slack ? Math.max(cur.top, y - vh * .85) : cur.top;
   else { const p = box[i - 1]; to = p ? (p.end - p.top - vh > slack ? p.end - vh : p.top) : 0; }
   to = Math.min(Math.max(0, to), root.scrollHeight - vh);
-  if (Math.abs(to - y) < 2) return;
+  if (Math.abs(to - y) < 2) return false;
   busy = true; jumpedAt = Date.now();
   const free = () => { busy = false; clearTimeout(t); removeEventListener("scrollend", free); };
   const t = setTimeout(free, 1200);
   addEventListener("scrollend", free);
   scrollTo({ top: to });
+  return true;
 }
 function innerScroll(node, dir) {
   const box = node.closest?.(".wall, textarea");
@@ -145,6 +147,45 @@ addEventListener("keydown", e => {
   const dir = e.key === "PageDown" || (e.key === " " && !e.shiftKey) ? 1 : e.key === "PageUp" || e.key === " " ? -1 : 0;
   if (dir) { e.preventDefault(); if (!busy) go(dir); }
 });
+// Điện thoại: trang chạy theo ngón tay, nhấc tay ra thì vuốt quá 40px hoặc vuốt nhanh là sang đúng một phần,
+// chưa đủ thì về chỗ cũ. Vuốt ngang (dải lời chúc), ô chữ đang cuộn, phóng to và xem ảnh để trình duyệt tự xử lý.
+const coarse = matchMedia("(pointer: coarse)");
+let touch = null;
+addEventListener("touchstart", e => {
+  touch = null;
+  if (!coarse.matches || e.touches.length > 1 || paused() || !root.classList.contains("snap") || (visualViewport?.scale ?? 1) > 1.01) return;
+  const t = e.touches[0];
+  touch = { x: t.clientX, y: t.clientY, top: scrollY, at: e.timeStamp, target: e.target, mode: "", blocked: busy, moves: [] };
+}, { passive: true });
+addEventListener("touchmove", e => {
+  if (!touch) return;
+  if (e.touches.length > 1) { touch = null; return; }
+  const t = e.touches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+  if (!touch.mode) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    touch.mode = Math.abs(dx) > Math.abs(dy) || innerScroll(touch.target, dy < 0 ? 1 : -1) ? "free" : "page";
+  }
+  if (touch.mode === "free") return;
+  e.preventDefault();
+  if (touch.blocked) return; // đang chuyển phần thì không nhận cú vuốt mới
+  touch.moves.push([e.timeStamp, t.clientY]);
+  scrollTo({ top: touch.top - dy, behavior: "instant" });
+}, { passive: false });
+addEventListener("touchend", e => {
+  const g = touch; touch = null;
+  if (!g || g.mode !== "page" || g.blocked) return;
+  const t = e.changedTouches[0], dy = t.clientY - g.y;
+  // Tốc độ lúc nhấc tay, tính trên khoảng 100ms cuối (px/ms)
+  const [t0, y0] = g.moves.find(([at]) => e.timeStamp - at < 100) ?? [g.at, g.y];
+  const v = (t.clientY - y0) / Math.max(16, e.timeStamp - t0);
+  const fast = Math.abs(v) > .3, far = Math.abs(dy) > 40;
+  if (!((fast || far) && go(-Math.sign(fast ? v : dy)))) scrollTo({ top: g.top });
+}, { passive: true });
+addEventListener("touchcancel", () => {
+  if (touch?.mode === "page" && !touch.blocked) scrollTo({ top: touch.top });
+  touch = null;
+});
+
 // Đang gõ chữ trên điện thoại thì tắt hít phần, tránh trang nhảy khi bàn phím hiện lên
 addEventListener("focusin", e => { if (e.target.matches("input:not([type=radio]), textarea")) root.classList.remove("snap"); });
 addEventListener("focusout", () => { if (!paused()) root.classList.add("snap"); });
